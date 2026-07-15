@@ -56,10 +56,10 @@ Create a **Web Service** from this repository and choose **Python 3**.
 | Render setting | Value |
 | --- | --- |
 | Build Command | `pip install -r requirements.txt` |
-| Start Command | `python app.py` |
+| Start Command | `gunicorn app:app` |
 
 The application automatically uses Render's `PORT` environment variable in
-production. Locally, it continues to run at `http://localhost:8050`.
+production. Locally, run `python app.py` and open `http://localhost:8050`.
 
 ## Saved Model
 
