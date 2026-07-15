@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import io
 import json
+import os
 from html import escape
 from functools import lru_cache
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -271,8 +272,10 @@ class VisualizerHandler(BaseHTTPRequestHandler):
 
 
 def main() -> None:
-    server = ThreadingHTTPServer(("localhost", 8050), VisualizerHandler)
-    print("Visualizer running at http://localhost:8050")
+    port = int(os.environ.get("PORT", "8050"))
+    # 0.0.0.0 accepts Render's public traffic; localhost still works locally.
+    server = ThreadingHTTPServer(("0.0.0.0", port), VisualizerHandler)
+    print(f"Visualizer running at http://localhost:{port}")
     server.serve_forever()
 
 

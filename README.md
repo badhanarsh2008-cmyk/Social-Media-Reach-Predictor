@@ -34,7 +34,7 @@ AI Social media engagement predictor/
 ## Requirements
 
 ```powershell
-pip install pandas matplotlib scikit-learn joblib
+pip install -r requirements.txt
 ```
 
 ## Run Locally
@@ -48,6 +48,18 @@ python app.py
 Then open [http://localhost:8050](http://localhost:8050).
 
 Click **Try reach predictor** in the top-right corner to open the supervised-learning prediction page.
+
+## Deploy on Render
+
+Create a **Web Service** from this repository and choose **Python 3**.
+
+| Render setting | Value |
+| --- | --- |
+| Build Command | `pip install -r requirements.txt` |
+| Start Command | `python app.py` |
+
+The application automatically uses Render's `PORT` environment variable in
+production. Locally, it continues to run at `http://localhost:8050`.
 
 ## Saved Model
 
