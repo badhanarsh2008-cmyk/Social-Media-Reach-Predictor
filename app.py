@@ -12,9 +12,9 @@ import json
 import os
 from html import escape
 from functools import lru_cache
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlparse
+
+from flask import Flask, Response, jsonify, request
 
 import matplotlib
 
@@ -35,6 +35,7 @@ TEMPLATE_DIR = APP_DIR / "templates"
 STATIC_DIR = APP_DIR / "static"
 MODEL_FILE = APP_DIR / "models" / "reach_model.joblib"
 BLUE, GREEN, ORANGE, PURPLE = "#2563eb", "#16a34a", "#ea580c", "#7c3aed"
+app = Flask(__name__, static_folder=str(STATIC_DIR), static_url_path="/static")
 
 
 @lru_cache(maxsize=1)
@@ -79,7 +80,7 @@ def reach_model() -> tuple[Pipeline, float, float]:
     )
     model = Pipeline(
         [("prepare", preprocessor), ("classifier", RandomForestClassifier(
-            n_estimators=120, min_samples_leaf=8, random_state=42, n_jobs=-1
+            n_estimators=80, min_samples_leaf=8, random_state=42, n_jobs=1
         ))]
     )
     model.fit(frame[features], frame["high_reach"])
@@ -227,56 +228,48 @@ def page_html() -> str:
     return template.replace("__SUMMARY_CARDS__", stats).replace("__CHART_CARDS__", chart_cards)
 
 
-class VisualizerHandler(BaseHTTPRequestHandler):
-    def model_page(self) -> str:
-        topics = "".join(f'<option value="{escape(topic)}">{escape(topic)}</option>' for topic in sorted(load_data()["topic"].unique()))
-        template = (TEMPLATE_DIR / "model.html").read_text(encoding="utf-8")
-        return template.replace("__TOPIC_OPTIONS__", topics)
+def model_page() -> str:
+    topics = "".join(f'<option value="{escape(topic)}">{escape(topic)}</option>' for topic in sorted(load_data()["topic"].unique()))
+    template = (TEMPLATE_DIR / "model.html").read_text(encoding="utf-8")
+    return template.replace("__TOPIC_OPTIONS__", topics)
 
-    def do_GET(self) -> None:
-        path = urlparse(self.path).path
-        if path == "/":
-            self.send_response(200); self.send_header("Content-Type", "text/html; charset=utf-8"); self.end_headers(); self.wfile.write(page_html().encode())
-        elif path == "/model":
-            self.send_response(200); self.send_header("Content-Type", "text/html; charset=utf-8"); self.end_headers(); self.wfile.write(self.model_page().encode())
-        elif path.startswith("/static/"):
-            try:
-                file_path = (APP_DIR / path.lstrip("/")).resolve()
-                file_path.relative_to(STATIC_DIR.resolve())
-                content_type = "text/css; charset=utf-8" if file_path.suffix == ".css" else "application/javascript; charset=utf-8"
-                body = file_path.read_bytes()
-                self.send_response(200); self.send_header("Content-Type", content_type); self.end_headers(); self.wfile.write(body)
-            except (OSError, ValueError):
-                self.send_error(404, "Static file not found")
-        elif path.startswith("/chart/") and path.endswith(".png"):
-            try:
-                image = make_chart(path.removeprefix("/chart/").removesuffix(".png"))
-                self.send_response(200); self.send_header("Content-Type", "image/png"); self.send_header("Cache-Control", "no-store"); self.end_headers(); self.wfile.write(image)
-            except KeyError:
-                self.send_error(404, "Chart not found")
-        else:
-            self.send_error(404, "Page not found")
 
-    def do_POST(self) -> None:
-        if urlparse(self.path).path != "/api/recommend":
-            self.send_error(404, "Endpoint not found")
-            return
-        try:
-            content_length = int(self.headers.get("Content-Length", "0"))
-            payload = json.loads(self.rfile.read(content_length))
-            result = recommend_post(payload["topic"], payload.get("followers", 10_000), bool(payload.get("has_media")))
-            body = json.dumps(result).encode("utf-8")
-            self.send_response(200); self.send_header("Content-Type", "application/json"); self.send_header("Content-Length", str(len(body))); self.end_headers(); self.wfile.write(body)
-        except (KeyError, TypeError, ValueError, json.JSONDecodeError):
-            self.send_error(400, "Invalid prediction request")
+@app.get("/")
+def dashboard() -> str:
+    return page_html()
+
+
+@app.get("/model")
+def predictor_page() -> str:
+    return model_page()
+
+
+@app.get("/chart/<name>.png")
+def chart(name: str) -> Response:
+    try:
+        return Response(make_chart(name), mimetype="image/png", headers={"Cache-Control": "no-store"})
+    except KeyError:
+        return Response("Chart not found", status=404, mimetype="text/plain")
+
+
+@app.post("/api/recommend")
+def recommendation_api():
+    payload = request.get_json(silent=True)
+    if not isinstance(payload, dict):
+        return jsonify(error="Send a valid JSON prediction request."), 400
+    try:
+        return jsonify(recommend_post(payload["topic"], payload.get("followers", 10_000), bool(payload.get("has_media"))))
+    except (KeyError, TypeError, ValueError):
+        return jsonify(error="Enter valid prediction details."), 400
+    except Exception:
+        app.logger.exception("Prediction failed")
+        return jsonify(error="The prediction service is temporarily unavailable. Please try again."), 500
 
 
 def main() -> None:
     port = int(os.environ.get("PORT", "8050"))
-    # 0.0.0.0 accepts Render's public traffic; localhost still works locally.
-    server = ThreadingHTTPServer(("0.0.0.0", port), VisualizerHandler)
     print(f"Visualizer running at http://localhost:{port}")
-    server.serve_forever()
+    app.run(host="0.0.0.0", port=port, threaded=True)
 
 
 if __name__ == "__main__":
