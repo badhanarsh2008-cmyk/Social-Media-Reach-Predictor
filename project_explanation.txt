@@ -156,10 +156,13 @@ Joblib
 The project now keeps Python, HTML, CSS, and JavaScript in separate folders.
 This is cleaner and easier to understand than putting everything in app.py.
 
-  visualizer/
+  AI Social media engagement predictor/
   |
   |-- app.py                         Python server, Pandas, Matplotlib, ML model
+  |-- README.md                      Setup and usage guide
   |-- project_explanation.txt        This project explanation
+  |-- data/
+  |   |-- synthetic_social_media_engagement.csv  Source dataset
   |-- models/
   |   |-- reach_model.joblib         Saved trained scikit-learn model
   |-- templates/
@@ -195,7 +198,7 @@ This structure is suitable for a beginner project: each file has one clear job.
 -------------
 From the project folder, run:
 
-  python visualizer/app.py
+  python app.py
 
 Then open this address in a browser:
 

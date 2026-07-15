@@ -1,7 +1,7 @@
 """Interactive web visualizer for the social-media engagement dataset.
 
 Run from the project folder:
-    python visualizer/app.py
+    python app.py
 Then open http://localhost:8050
 """
 
@@ -27,7 +27,7 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder
 
 
-BASE_DIR = Path(__file__).resolve().parents[1]
+BASE_DIR = Path(__file__).resolve().parent
 DATA_FILE = BASE_DIR / "data" / "synthetic_social_media_engagement.csv"
 APP_DIR = Path(__file__).resolve().parent
 TEMPLATE_DIR = APP_DIR / "templates"
