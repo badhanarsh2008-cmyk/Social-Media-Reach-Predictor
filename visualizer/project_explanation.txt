@@ -1,0 +1,207 @@
+================================================================================
+SOCIAL MEDIA ENGAGEMENT VISUALIZER AND REACH PREDICTOR
+PROJECT EXPLANATION
+================================================================================
+
+1. MAIN PROBLEM
+---------------
+People who create social-media posts often do not know:
+
+  - Which topic or content type performs well.
+  - Which day is better for posting.
+  - Whether images/videos help engagement.
+  - What kind of post may have a high chance of reaching more people.
+
+Looking manually at 20,000 CSV rows is difficult. The project turns the raw data
+into graphs and a simple prediction tool so that a beginner can understand it.
+
+
+2. PROJECT SOLUTION
+-------------------
+The project has two parts:
+
+  A. Data visualizer
+     It cleans the CSV data with Pandas and shows useful Matplotlib graphs in a
+     browser. Hovering on a graph card gives a short explanation.
+
+  B. High-reach post predictor
+     It uses a simple supervised machine-learning model. The user selects a post
+     topic, follower count, and whether it has media. The model checks all seven
+     days and recommends the day with the best high-reach probability.
+
+
+3. DATASET USED
+---------------
+File: data/synthetic_social_media_engagement.csv
+
+The dataset contains 20,000 social-media post records. Important columns include:
+
+  - topic              : type of post, for example Technology or Travel
+  - post_date          : date when the post was published
+  - followers_count    : number of followers of the account
+  - has_media          : whether the post has an image/video
+  - likes, comments, shares
+  - engagement_rate    : engagement relative to followers
+
+
+4. DATA CLEANING AND PREPARATION
+--------------------------------
+Pandas reads the CSV and prepares it before analysis:
+
+  1. post_date is converted into a real date.
+  2. likes, comments, shares, followers_count, and engagement_rate are converted
+     into numeric values.
+  3. Invalid or missing important records are removed.
+  4. day_of_week is created from post_date.
+  5. month is created from post_date.
+  6. total_actions is calculated as:
+
+       likes + comments + shares
+
+This is called feature engineering: creating useful new columns from existing
+data.
+
+
+5. GRAPHS USED IN THE VISUALIZER
+--------------------------------
+1. Horizontal bar chart: Average Engagement Rate by Content Topic
+   - Compares which topics have better average engagement.
+
+2. Line chart: Average Engagement Rate by Day of Week
+   - Shows how engagement changes from Monday to Sunday.
+
+3. Histogram: Distribution of Post Engagement Rates
+   - Shows how common low, medium, and high engagement rates are.
+
+4. Scatter plot: Followers vs. Engagement Rate
+   - Each dot is a post. It helps us see the relationship between audience size
+     and engagement. Green dots have media; orange dots do not.
+
+5. Box plot: Posts With Media vs. Without Media
+   - Compares the typical rate and spread of engagement for both groups.
+
+6. Pie chart: Composition of Total Engagement Actions
+   - Shows how the total engagement is divided into likes, comments, and shares.
+
+7. Line chart: Average Engagement Rate by Month
+   - Shows the engagement trend over time.
+
+8. Heatmap: Day of Week x Topic
+   - Compares every topic on every day. Darker blue cells mean higher average
+     engagement.
+
+
+6. SUPERVISED LEARNING MODEL
+----------------------------
+Model type: RandomForestClassifier from scikit-learn
+
+This is supervised learning because the model is given:
+
+  Inputs (features):
+    - topic
+    - day_of_week
+    - has_media
+    - followers_count
+
+  Output (target / label):
+    - high_reach
+
+The project labels a historical post as high_reach when its engagement rate is in
+the top 25 percent of the dataset. For a new post, the model calculates the
+probability of being in this high-engagement group.
+
+Example workflow:
+
+  1. User selects Technology, 10,000 followers, and media = yes.
+  2. The program creates seven possible inputs: one for each weekday.
+  3. The trained model predicts a high-reach probability for every day.
+  4. The day with the largest probability is recommended.
+
+Important: this is a planning estimate from synthetic historical data. It is not
+a guarantee that a real post will perform exactly this way.
+
+
+7. LIBRARIES USED
+-----------------
+Pandas
+  - Reads the CSV file.
+  - Cleans and organizes tabular data.
+  - Creates grouped averages, pivot tables, and new columns.
+
+Matplotlib
+  - Creates all eight graph images.
+  - Uses the Agg backend, which creates graph images on the server without opening
+    a separate desktop graph window.
+
+scikit-learn
+  - Provides RandomForestClassifier for supervised learning.
+  - Provides Pipeline and ColumnTransformer to prepare the features.
+  - Provides OneHotEncoder to convert text values such as topic and weekday into
+    numbers the machine-learning model can use.
+
+Python built-in libraries
+  - http.server: runs the small local web server.
+  - pathlib: safely finds project files.
+  - json: sends the prediction result from Python to the browser.
+  - io: keeps generated chart images in memory.
+  - functools: keeps loaded data/model in cache for faster requests.
+
+Joblib
+  - Saves the trained scikit-learn model as models/reach_model.joblib.
+  - Loads the saved model when the application starts again.
+
+
+8. PROJECT FOLDER STRUCTURE AND HOW THE WEB APP WORKS
+------------------------------------------------------
+The project now keeps Python, HTML, CSS, and JavaScript in separate folders.
+This is cleaner and easier to understand than putting everything in app.py.
+
+  visualizer/
+  |
+  |-- app.py                         Python server, Pandas, Matplotlib, ML model
+  |-- project_explanation.txt        This project explanation
+  |-- models/
+  |   |-- reach_model.joblib         Saved trained scikit-learn model
+  |-- templates/
+  |   |-- index.html                 Main visualizer page structure
+  |   |-- model.html                 Predictor page structure
+  |-- static/
+      |-- css/
+      |   |-- style.css              All page styling
+      |-- js/
+          |-- model.js               Button click and prediction request code
+
+How the files work together:
+
+  1. app.py starts a small local Python web server.
+  2. When the browser opens /, app.py reads templates/index.html.
+  3. Python adds the live summary cards and chart cards to that HTML template.
+  4. The browser loads the shared styling from static/css/style.css.
+  5. Matplotlib creates chart PNG images when the browser requests /chart/... .
+  6. When the browser opens /model, app.py reads templates/model.html and adds
+     the available post-topic options.
+  7. static/js/model.js runs when the user presses "Find my best day". It sends
+     the selected values to /api/recommend.
+  8. app.py runs the scikit-learn model and returns the predicted probabilities
+     as JSON. JavaScript displays the result on the page.
+  9. The first model training is saved using Joblib. On the next app start, the
+     saved model is loaded instead of training again. If the CSV changes, the
+     app automatically trains and saves a new model.
+
+This structure is suitable for a beginner project: each file has one clear job.
+
+
+9. HOW TO RUN
+-------------
+From the project folder, run:
+
+  python visualizer/app.py
+
+Then open this address in a browser:
+
+  http://localhost:8050
+
+The main page shows the graphs. Use the top-right "Try reach predictor" button
+to open the supervised-learning model page.
+
+================================================================================

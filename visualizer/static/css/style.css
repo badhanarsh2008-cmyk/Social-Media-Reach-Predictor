@@ -1,0 +1,30 @@
+body { margin: 0; background: #fff; color: #151515; font: 16px Georgia, serif; }
+main { max-width: 1250px; margin: auto; padding: 38px 22px 60px; }
+.top { display: flex; justify-content: space-between; gap: 15px; align-items: start; }
+h1 { margin: 0 0 9px; font-size: clamp(2rem, 5vw, 3.7rem); letter-spacing: -.04em; }
+.sub, .note { color: #555; font-size: 1.08rem; font-style: italic; line-height: 1.55; }
+.model-link, button { box-sizing: border-box; padding: 11px 15px; border: 1px solid #151515; border-radius: 4px; background: #151515; color: #fff; font-weight: bold; text-decoration: none; cursor: pointer; }
+.stats, .charts { display: grid; gap: 18px; }
+.stats { grid-template-columns: repeat(4, 1fr); margin: 30px 0; }
+.stat, .chart-card, .card { border: 1px solid #d8d8d8; border-radius: 4px; background: #fff; }
+.stat { padding: 20px; }
+.stat span { color: #666; font-family: Arial, sans-serif; font-size: .72rem; font-weight: bold; letter-spacing: .08em; text-transform: uppercase; }
+.stat b { display: block; margin-top: 8px; font-size: 1.45rem; }
+.charts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.chart-card { position: relative; overflow: hidden; padding: 14px; transition: .2s transform, .2s border-color; }
+.chart-card:hover, .chart-card:focus { transform: translateY(-3px); border-color: #151515; outline: none; }
+.chart-card img { display: block; width: 100%; height: auto; }
+.tooltip { position: absolute; left: 26px; bottom: 25px; opacity: 0; transform: translateY(8px); padding: 10px 12px; border-radius: 3px; background: #151515; color: #fff; font-family: Arial, sans-serif; font-size: .82rem; pointer-events: none; transition: .2s; }
+.chart-card:hover .tooltip, .chart-card:focus .tooltip { opacity: 1; transform: none; }
+.model-page { max-width: 760px; }
+.back-link { color: #151515; border-bottom: 1px solid #151515; font-weight: bold; text-decoration: none; }
+.card { margin-top: 20px; padding: 25px; }
+label { display: block; margin: 18px 0 7px; font-weight: bold; }
+input[type="number"], select { box-sizing: border-box; width: 100%; padding: 11px; border: 1px solid #aaa; border-radius: 3px; background: #fff; font: inherit; }
+.media-label input { width: auto; }
+#predict-button { margin-top: 22px; }
+#result { display: none; margin-top: 22px; padding: 18px; border: 1px solid #d8d8d8; border-radius: 3px; background: #fafafa; }
+.days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 14px; }
+.days div { padding: 8px 3px; border: 1px solid #dedede; border-radius: 2px; background: #fff; text-align: center; font-family: Arial, sans-serif; font-size: .75rem; }
+.days b { display: block; color: #151515; }
+@media (max-width: 760px) { .top { display: block; } .model-link { display: inline-block; margin-top: 15px; } .stats, .charts { grid-template-columns: 1fr; } }

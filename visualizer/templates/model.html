@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Reach Predictor</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <main class="model-page">
+        <a class="back-link" href="/">← Back to charts</a>
+        <h1>High-Reach Post Predictor</h1>
+        <p class="note">A simple supervised-learning model. It learns from historical topic, day, media and follower data, then compares all seven days for your post.</p>
+        <section class="card">
+            <label for="topic">What kind of post do you want to create?</label>
+            <select id="topic">__TOPIC_OPTIONS__</select>
+            <label for="followers">Your follower count</label>
+            <input id="followers" type="number" min="1" value="10000">
+            <label class="media-label"><input id="media" type="checkbox" checked> Includes an image or video</label>
+            <button id="predict-button" type="button">Find my best day</button>
+            <div id="result" aria-live="polite"></div>
+        </section>
+    </main>
+    <script src="/static/js/model.js"></script>
+</body>
+</html>
